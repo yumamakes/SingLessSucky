@@ -1,35 +1,86 @@
-// Plays a reference note: a soft tone with a few harmonics, 1.5 s.
+// Reference note as a plucked guitar-like string (Karplus–Strong synthesis).
+// No samples: each note is generated once and cached.
 
 import { midiToHz } from './tuning.js';
 
-const SEC = 1.5;
-const LEVEL = 0.25;
-const HARMONICS = [[1, 1], [2, 0.35], [3, 0.15]]; // [multiple, amplitude]
+const RING_SEC = 6;       // buffer length
+const DECAY_SEC = 6;      // time for the fundamental to fall by 40 dB
+const LEVEL = 0.5;
+const BODY_HZ = 3200;     // gentle low-pass, like a guitar body
 
 let ctx = null;
+const cache = new Map(); // key: sampleRate:hz -> { buffer, rate }
+
+// Pure generator, exported for testing. Returns the samples and the
+// playback rate that corrects the integer delay line to the exact pitch.
+export function pluck(sampleRate, hz, sec = RING_SEC) {
+  // The averaging filter adds half a sample of delay
+  const n = Math.max(2, Math.floor(sampleRate / hz - 0.5));
+  const natural = sampleRate / (n + 0.5);
+  const rate = hz / natural;
+
+  // Excitation: one period of noise, softened by a one-pole low-pass (a soft pick)
+  const line = new Float32Array(n + 1);
+  let lp = 0;
+  for (let i = 0; i <= n; i++) {
+    lp = 0.5 * lp + 0.5 * (Math.random() * 2 - 1);
+    line[i] = lp;
+  }
+
+  // Loss per period so every note rings for about DECAY_SEC
+  const loss = Math.pow(10, -2 / (DECAY_SEC * natural));
+
+  const len = Math.floor(sampleRate * sec);
+  const out = new Float32Array(len);
+  let idx = 0;
+  for (let i = 0; i < len; i++) {
+    const a = line[idx];
+    const next = idx + 1 > n ? 0 : idx + 1;
+    const b = line[next];
+    out[i] = a;
+    line[idx] = loss * 0.5 * (a + b);
+    idx = next;
+  }
+
+  // Normalise, and fade the last 0.3 s so the end never clicks
+  let peak = 0;
+  for (let i = 0; i < len; i++) peak = Math.max(peak, Math.abs(out[i]));
+  const fade = Math.floor(sampleRate * 0.3);
+  for (let i = 0; i < len; i++) {
+    let g = 1 / (peak || 1);
+    if (i > len - fade) g *= (len - i) / fade;
+    out[i] *= g;
+  }
+  return { samples: out, rate };
+}
 
 export function playNote(midi) {
   if (!ctx) ctx = new AudioContext();
   if (ctx.state === 'suspended') ctx.resume();
 
   const hz = midiToHz(midi);
-  const t = ctx.currentTime;
-
-  const env = ctx.createGain();
-  env.gain.setValueAtTime(0, t);
-  env.gain.linearRampToValueAtTime(LEVEL, t + 0.03);
-  env.gain.setValueAtTime(LEVEL, t + SEC - 0.25);
-  env.gain.linearRampToValueAtTime(0, t + SEC);
-  env.connect(ctx.destination);
-
-  for (const [mult, amp] of HARMONICS) {
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.frequency.value = hz * mult;
-    g.gain.value = amp;
-    osc.connect(g).connect(env);
-    osc.start(t);
-    osc.stop(t + SEC);
+  const key = ctx.sampleRate + ':' + hz.toFixed(3);
+  let note = cache.get(key);
+  if (!note) {
+    const { samples, rate } = pluck(ctx.sampleRate, hz);
+    const buffer = ctx.createBuffer(1, samples.length, ctx.sampleRate);
+    buffer.copyToChannel(samples, 0);
+    note = { buffer, rate };
+    cache.set(key, note);
   }
-  return SEC;
+
+  const src = ctx.createBufferSource();
+  src.buffer = note.buffer;
+  src.playbackRate.value = note.rate;
+
+  const body = ctx.createBiquadFilter();
+  body.type = 'lowpass';
+  body.frequency.value = BODY_HZ;
+
+  const gain = ctx.createGain();
+  gain.gain.value = LEVEL;
+
+  src.connect(body).connect(gain).connect(ctx.destination);
+  src.start();
+  return RING_SEC / note.rate;
 }
