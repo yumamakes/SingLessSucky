@@ -10,6 +10,7 @@ const BODY_HZ = 3200;     // gentle low-pass, like a guitar body
 
 let ctx = null;
 const cache = new Map(); // key: sampleRate:hz -> { buffer, rate }
+const active = new Set(); // ringing notes: { src, gain }
 
 // Pure generator, exported for testing. Returns the samples and the
 // playback rate that corrects the integer delay line to the exact pitch.
@@ -82,5 +83,36 @@ export function playNote(midi) {
 
   src.connect(body).connect(gain).connect(ctx.destination);
   src.start();
+  const entry = { src, gain };
+  active.add(entry);
+  src.onended = () => active.delete(entry);
   return RING_SEC / note.rate;
+}
+
+// Fade out every ringing note (used before the singer's turn)
+export function stopAll(fadeSec = 0.15) {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  for (const { src, gain } of active) {
+    gain.gain.cancelScheduledValues(t);
+    gain.gain.setValueAtTime(gain.gain.value, t);
+    gain.gain.linearRampToValueAtTime(0, t + fadeSec);
+    try { src.stop(t + fadeSec + 0.02); } catch {}
+  }
+  active.clear();
+}
+
+// Short tick for count-ins
+export function playClick(accent = false) {
+  if (!ctx) ctx = new AudioContext();
+  if (ctx.state === 'suspended') ctx.resume();
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.frequency.value = accent ? 1760 : 1320;
+  g.gain.setValueAtTime(0.3, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.07);
 }

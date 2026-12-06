@@ -6,6 +6,8 @@ import {
 import { load, save, newSinger, getSingers, saveSingers, addSession, sessionsFor } from './store.js';
 import { HeldNoteDetector, computeRange, DEFAULT_RANGE } from './range.js';
 import { playNote } from './tone.js';
+import { createGuided } from './guided.js';
+import { createMelody } from './melody-ui.js';
 
 const RMS_GATE = 0.01;     // below this, treat as silence
 const MEDIAN_OF = 5;       // readings in the smoothing median
@@ -20,6 +22,7 @@ const $ = (id) => document.getElementById(id);
 const state = {
   running: false,
   screen: 'main',
+  mode: 'free',            // 'free' | 'guided' | 'melody'
   view: 'needle',
   tonic: 0,
   windowSec: 10,
@@ -31,7 +34,7 @@ const state = {
   singers: [],
   singer: null,
   range: { ...DEFAULT_RANGE, source: 'learning', count: 0 },
-  session: null,           // { startedAt, held: [] } while listening
+  session: null,           // { mode, startedAt, held: [] } while listening
   test: null,              // range test in progress
   toneUntil: 0,            // while the reference tone plays, don't count held notes
 };
@@ -206,7 +209,7 @@ function drawGraph() {
 
 function frame() {
   if (!state.running) return;
-  if (state.screen === 'main') {
+  if (state.screen === 'main' && state.mode === 'free') {
     drawReadout();
     if (state.view === 'graph') drawGraph();
   } else if (state.screen === 'test') {
@@ -246,29 +249,78 @@ async function unlisten() {
   state.wakeLock = null;
 }
 
-async function start() {
+// Shared by every mode: mic on + a session that collects held notes
+async function startListening(mode) {
   ensureNamed();
-  $('status').textContent = '';
   const err = await listen();
+  if (err) return err;
+  state.session = { mode, startedAt: Date.now(), held: [] };
+  return null;
+}
+
+// extra: { results } to store with the session, or null
+async function stopListening(extra) {
+  await unlisten(); // flushes the last held note into the session
+  const s = state.session;
+  state.session = null;
+  if (s && (s.held.length || extra)) {
+    try {
+      await addSession({
+        singer: state.singer.id, mode: s.mode, startedAt: s.startedAt, endedAt: Date.now(),
+        held: s.held, ...(extra || {}),
+      });
+      await refreshRange();
+    } catch {}
+  }
+}
+
+async function start() {
+  $('status').textContent = '';
+  const err = await startListening('free');
   if (err) { $('status').textContent = err; return; }
-  state.session = { startedAt: Date.now(), held: [] };
   $('start').textContent = 'Stop';
   $('start').classList.add('running');
 }
 
 async function stop() {
-  await unlisten(); // flushes the last held note into the session
-  const s = state.session;
-  state.session = null;
+  await stopListening(null);
   $('start').textContent = 'Start';
   $('start').classList.remove('running');
   drawReadout();
-  if (s && s.held.length) {
-    try {
-      await addSession({ singer: state.singer.id, startedAt: s.startedAt, endedAt: Date.now(), held: s.held });
-      await refreshRange();
-    } catch {}
+}
+
+// Stop whatever is running, in any mode
+async function stopEverything() {
+  if (state.test) await cancelTest();
+  if (state.mode === 'free' && state.running) await stop();
+  await guided?.leave();
+  await melody?.leave();
+}
+
+const api = {
+  state,
+  $,
+  startListening,
+  stopListening,
+  muteFor: (sec) => { state.toneUntil = Math.max(state.toneUntil, performance.now() / 1000 + sec); },
+};
+let guided = null;
+let melody = null;
+window.__sls = api; // handle for debugging in the browser console
+
+async function setMode(mode) {
+  if (mode === state.mode) return;
+  await stopEverything();
+  state.mode = mode;
+  save('mode', mode);
+  for (const m of ['free', 'guided', 'melody']) {
+    const cap = m[0].toUpperCase() + m.slice(1);
+    $('mode' + cap).setAttribute('aria-pressed', m === mode);
+    $(m + 'Panel').hidden = m !== mode;
   }
+  if (mode === 'guided') guided.refresh();
+  if (mode === 'melody') melody.refresh();
+  if (mode === 'free' && state.view === 'graph') sizeCanvas();
 }
 
 // ---------- singers + range ----------
@@ -294,6 +346,8 @@ async function refreshRange() {
   state.range = computeRange(state.singer, sessions);
   drawRangeCard();
   fillToneNotes();
+  guided?.refresh();
+  melody?.refresh();
 }
 
 function selectSinger(id) {
@@ -549,14 +603,19 @@ function init() {
   });
 
   // Main screen
-  const keySel = $('key');
-  NOTE_NAMES.forEach((n, i) => keySel.add(new Option(`${n} major`, i)));
   state.tonic = load('tonic', 0);
-  keySel.value = state.tonic;
-  keySel.addEventListener('change', () => {
-    state.tonic = Number(keySel.value);
-    save('tonic', state.tonic);
-    fillToneNotes(false);
+  const keySels = [...document.querySelectorAll('.key-sel')];
+  keySels.forEach((sel) => {
+    NOTE_NAMES.forEach((n, i) => sel.add(new Option(sel.id === 'mKey' ? n : `${n} major`, i)));
+    sel.value = state.tonic;
+    sel.addEventListener('change', () => {
+      state.tonic = Number(sel.value);
+      save('tonic', state.tonic);
+      keySels.forEach((other) => { other.value = state.tonic; });
+      fillToneNotes(false);
+      if (state.mode === 'guided') guided.refresh();
+      if (state.mode === 'melody') melody.refresh();
+    });
   });
 
   const winSel = $('window');
@@ -579,7 +638,7 @@ function init() {
 
   // Navigation
   $('openSettings').addEventListener('click', async () => {
-    if (state.running) await stop();
+    await stopEverything();
     showScreen('settings');
   });
   $('settingsBack').addEventListener('click', () => showScreen('main'));
@@ -589,11 +648,15 @@ function init() {
 
   window.addEventListener('resize', () => state.view === 'graph' && sizeCanvas());
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') {
-      if (state.test) cancelTest();
-      else if (state.running) stop(); // saves the session
-    }
+    if (document.visibilityState === 'hidden') stopEverything(); // saves sessions
   });
+
+  guided = createGuided(api);
+  melody = createMelody(api);
+  $('modeFree').addEventListener('click', () => setMode('free'));
+  $('modeGuided').addEventListener('click', () => setMode('guided'));
+  $('modeMelody').addEventListener('click', () => setMode('melody'));
+  setMode(load('mode', 'free'));
 
   if (!navigator.mediaDevices?.getUserMedia) {
     $('status').textContent = 'This browser has no microphone access. Use Chrome over https.';
