@@ -219,6 +219,28 @@ h1 {
   font-weight: 700;
 }
 
+/* ---------- reference tone ---------- */
+
+.tone-row { margin-top: 8px; }
+
+.tone-btn {
+  flex: none;
+  height: 44px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tone-btn:active { background: var(--raised); }
+
 /* ---------- phase 2: settings + range test ---------- */
 
 .top-right {

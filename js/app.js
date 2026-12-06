@@ -5,6 +5,7 @@ import {
 } from './tuning.js';
 import { load, save, newSinger, getSingers, saveSingers, addSession, sessionsFor } from './store.js';
 import { HeldNoteDetector, computeRange, DEFAULT_RANGE } from './range.js';
+import { playNote } from './tone.js';
 
 const RMS_GATE = 0.01;     // below this, treat as silence
 const MEDIAN_OF = 5;       // readings in the smoothing median
@@ -32,6 +33,7 @@ const state = {
   range: { ...DEFAULT_RANGE, source: 'learning', count: 0 },
   session: null,           // { startedAt, held: [] } while listening
   test: null,              // range test in progress
+  toneUntil: 0,            // while the reference tone plays, don't count held notes
 };
 
 const detector = new HeldNoteDetector((midi) => {
@@ -69,7 +71,8 @@ function onFrame(samples, sampleRate) {
   state.current = midi === null ? null : { midi, hz: midiToHz(midi) };
   state.history.push({ t, midi });
   while (state.history.length && state.history[0].t < t - HISTORY_SEC) state.history.shift();
-  detector.push(t, midi);
+  // The speaker tone is not the singer: keep it out of range learning
+  detector.push(t, t < state.toneUntil ? null : midi);
 }
 
 // ---------- readout + needle ----------
@@ -290,6 +293,7 @@ async function refreshRange() {
   try { sessions = await sessionsFor(state.singer.id); } catch {}
   state.range = computeRange(state.singer, sessions);
   drawRangeCard();
+  fillToneNotes();
 }
 
 function selectSinger(id) {
@@ -378,6 +382,27 @@ function setManual() {
   state.singer.manual = { low, high };
   persistSinger();
   refreshRange();
+}
+
+// ---------- reference tone ----------
+
+const SOLFEGE = ['do', 're', 'mi', 'fa', 'sol', 'la', 'ti'];
+
+// Notes of the current key inside the comfortable range; defaults to the lowest tonic
+function fillToneNotes(keepSelection = true) {
+  const sel = $('toneNote');
+  const prev = keepSelection ? Number(sel.value) : NaN;
+  sel.innerHTML = '';
+  const [lo, hi] = state.range.comf;
+  let firstTonic = null;
+  for (let m = lo; m <= hi; m++) {
+    const deg = degreeOf(m, state.tonic);
+    if (!deg) continue;
+    if (deg === 1 && firstTonic === null) firstTonic = m;
+    sel.add(new Option(`${midiName(m)} · ${SOLFEGE[deg - 1]}`, m));
+  }
+  if ([...sel.options].some((o) => Number(o.value) === prev)) sel.value = prev;
+  else if (firstTonic !== null) sel.value = firstTonic;
 }
 
 // ---------- range test ----------
@@ -531,6 +556,7 @@ function init() {
   keySel.addEventListener('change', () => {
     state.tonic = Number(keySel.value);
     save('tonic', state.tonic);
+    fillToneNotes(false);
   });
 
   const winSel = $('window');
@@ -546,6 +572,10 @@ function init() {
   setView(load('view', 'needle'));
 
   $('start').addEventListener('click', () => (state.running ? stop() : start()));
+  $('playTone').addEventListener('click', () => {
+    const sec = playNote(Number($('toneNote').value));
+    state.toneUntil = performance.now() / 1000 + sec + 0.3;
+  });
 
   // Navigation
   $('openSettings').addEventListener('click', async () => {
