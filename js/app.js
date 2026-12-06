@@ -17,6 +17,8 @@ const TEST_STEP_SEC = 25;  // each range-test step
 const BAR_LO = 36;         // range bar: C2
 const BAR_HI = 84;         // range bar: C6
 
+const VERSION = '3.1'; // shown in Settings; bump with each release
+
 const $ = (id) => document.getElementById(id);
 
 const state = {
@@ -657,6 +659,9 @@ function init() {
   $('modeGuided').addEventListener('click', () => setMode('guided'));
   $('modeMelody').addEventListener('click', () => setMode('melody'));
   setMode(load('mode', 'free'));
+
+  $('version').textContent = 'Version ' + VERSION;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
   if (!navigator.mediaDevices?.getUserMedia) {
     $('status').textContent = 'This browser has no microphone access. Use Chrome over https.';

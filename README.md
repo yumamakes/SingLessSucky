@@ -51,4 +51,5 @@ js/tone.js           reference note (plucked string), count-in click
 js/guided.js         Guided mode
 js/melody.js         scales + melody generator
 js/melody-ui.js      Melody mode
+sw.js                network-first service worker (fresh files online, cached copy offline)
 ```
