@@ -19,7 +19,7 @@ const TEST_STEP_SEC = 25;  // each range-test step
 const BAR_LO = 36;         // range bar: C2
 const BAR_HI = 84;         // range bar: C6
 
-const VERSION = '5.0'; // shown in Settings; bump with each release
+const VERSION = '5.1'; // shown in Settings; bump with each release
 
 const $ = (id) => document.getElementById(id);
 

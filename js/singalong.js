@@ -8,7 +8,7 @@ import { getCtx, playClick } from './tone.js';
 import { midiName } from './tuning.js';
 import { load, save, saveMidi, listMidi, getMidi, deleteMidi } from './store.js';
 
-const WINDOW_SEC = 6;      // real seconds across the roll
+const WINDOW_SEC = 18;     // real seconds across the roll
 const NOW_AT = 0.4;        // now-line position across the roll
 const GOOD = 25;           // cents counted as "on"
 const MIN_NOTE = 0.15;     // shorter notes aren't scored
