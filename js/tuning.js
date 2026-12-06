@@ -10,7 +10,16 @@ const SOLFEGE = { 1: 'do', 2: 're', 3: 'mi', 4: 'fa', 5: 'sol', 6: 'la', 7: 'ti'
 // Just-intonation target, in cents away from the equal-tempered note
 export const JUST_CENTS = { 1: 0, 2: 4, 3: -14, 4: -2, 5: 2, 6: -16, 7: -12 };
 
-export const REF_A4 = 440;
+export let REF_A4 = 440; // 440 or 442, from Settings
+
+export function setRefA4(hz) {
+  REF_A4 = hz;
+}
+
+export function midiName(m) {
+  const n = Math.round(m);
+  return NOTE_NAMES[pitchClass(n)] + (Math.floor(n / 12) - 1);
+}
 
 export function hzToMidi(hz) {
   return 69 + 12 * Math.log2(hz / REF_A4);

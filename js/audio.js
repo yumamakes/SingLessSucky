@@ -20,7 +20,8 @@ export async function startMic(onFrame) {
   const mute = ctx.createGain();
   mute.gain.value = 0;
 
-  grabber.port.onmessage = (e) => onFrame(e.data, ctx.sampleRate);
+  const rate = ctx.sampleRate;
+  grabber.port.onmessage = (e) => { if (ctx) onFrame(e.data, rate); };
 
   // The worklet only runs while connected to the output, so route it through a silent gain.
   source.connect(grabber).connect(mute).connect(ctx.destination);

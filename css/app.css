@@ -219,6 +219,149 @@ h1 {
   font-weight: 700;
 }
 
+/* ---------- phase 2: settings + range test ---------- */
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.top-spacer { width: 64px; }
+
+.icon-btn, .back {
+  height: 44px;
+  min-width: 44px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-size: 14px;
+  padding: 0 10px;
+}
+
+.back {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--muted);
+  min-width: 64px;
+  justify-content: flex-start;
+}
+
+.field.tall { height: 52px; flex: none; margin-top: 16px; }
+.stack .field.tall { margin-top: 10px; }
+.stack { margin-top: 6px; }
+
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 6px 4px 0;
+  line-height: 1.4;
+}
+
+.muted { font-size: 13px; color: var(--muted); }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 16px;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h2 { margin: 0; font-size: 15px; font-weight: 600; }
+
+.seg.small { background: var(--bg); border: 0; }
+.seg.small button { height: 32px; padding: 0 12px; }
+
+.range-big {
+  font-family: var(--mono);
+  font-size: 26px;
+  font-weight: 700;
+  margin-top: 12px;
+}
+
+.range-bar {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.range-bar text { font-family: var(--mono); }
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.grid2.disabled { opacity: 0.45; }
+
+.secondary {
+  margin-top: 12px;
+  width: 100%;
+  height: 44px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.test-step {
+  margin-top: 24px;
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.test-instr {
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 8px 0 0;
+}
+
+.note.small { font-size: 64px; }
+
+.found-box { margin-top: 0; text-align: center; }
+.found { margin-top: 24px; }
+
+.found-val {
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.progress {
+  margin-top: 24px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--text);
+}
+
 .primary.running {
   background: var(--surface);
   color: var(--text);

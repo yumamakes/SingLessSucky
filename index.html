@@ -10,12 +10,18 @@
   <script type="module" src="./js/app.js"></script>
 </head>
 <body>
-  <main class="app">
+  <!-- ================= Main: needle + graph ================= -->
+  <main class="app" id="mainScreen">
     <header class="top">
       <h1>Pitch</h1>
-      <div class="seg" role="group" aria-label="View">
-        <button id="viewNeedle" aria-pressed="true">Needle</button>
-        <button id="viewGraph" aria-pressed="false">Graph</button>
+      <div class="top-right">
+        <div class="seg" role="group" aria-label="View">
+          <button id="viewNeedle" aria-pressed="true">Needle</button>
+          <button id="viewGraph" aria-pressed="false">Graph</button>
+        </div>
+        <button class="icon-btn" id="openSettings" aria-label="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
       </div>
     </header>
 
@@ -33,7 +39,7 @@
       </label>
     </div>
 
-    <section class="readout" id="readout" aria-live="off">
+    <section class="readout" id="readout">
       <div class="degree" id="degree">Tap Start, then sing</div>
       <div class="note"><span id="noteName">–</span><span class="oct" id="noteOct"></span></div>
       <div class="nums">
@@ -63,8 +69,8 @@
         <text x="318" y="198" fill="#9AA1AC" font-size="12">+50</text>
       </svg>
       <div class="legend">
-        <span><i class="swatch white"></i>Equal temp.</span>
-        <span><i class="swatch blue"></i>Just</span>
+        <span><i class="swatch white"></i><span id="legendCenter">Equal temp.</span></span>
+        <span id="legendJust"><i class="swatch blue"></i>Just</span>
         <span><i class="swatch amber"></i>You</span>
       </div>
     </section>
@@ -73,13 +79,90 @@
       <canvas id="graph" class="graph"></canvas>
       <div class="legend">
         <span><i class="swatch amber"></i>You</span>
-        <span><i class="swatch blue"></i>Just target</span>
+        <span id="legendJustGraph"><i class="swatch blue"></i>Just target</span>
       </div>
     </section>
 
     <div class="spacer"></div>
     <p class="status" id="status"></p>
     <button class="primary" id="start">Start</button>
+  </main>
+
+  <!-- ================= Settings ================= -->
+  <main class="app" id="settingsScreen" hidden>
+    <header class="top">
+      <button class="back" id="settingsBack">‹ Back</button>
+      <h1>Settings</h1>
+      <span class="top-spacer"></span>
+    </header>
+
+    <label class="field tall">Singer
+      <select id="singer"></select>
+    </label>
+    <p class="hint">Each singer keeps their own range and history.</p>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Vocal range</h2>
+        <div class="seg small" role="group" aria-label="Range mode">
+          <button id="rangeAuto" aria-pressed="true">Auto</button>
+          <button id="rangeManual" aria-pressed="false">Manual</button>
+        </div>
+      </div>
+      <div class="range-big" id="rangeFull">–</div>
+      <div class="muted" id="rangeComf"></div>
+      <svg id="rangeBar" class="range-bar" viewBox="0 0 330 52" role="img" aria-label="Vocal range on a C2 to C6 scale"></svg>
+      <p class="hint" id="rangeInfo"></p>
+      <div class="grid2" id="manualFields">
+        <label class="field">Lowest <select id="manualLow"></select></label>
+        <label class="field">Highest <select id="manualHigh"></select></label>
+      </div>
+      <button class="secondary" id="retest">Re-test range (about 1 min)</button>
+    </section>
+
+    <div class="stack">
+      <label class="field tall">Target
+        <select id="target">
+          <option value="both">ET + Just</option>
+          <option value="equal">Equal only</option>
+          <option value="just">Just only</option>
+        </select>
+      </label>
+      <label class="field tall">Reference pitch
+        <select id="refPitch">
+          <option value="440">A4 = 440 Hz</option>
+          <option value="442">A4 = 442 Hz</option>
+        </select>
+      </label>
+    </div>
+    <p class="hint">Everything is stored on this phone. Clearing the browser's site data erases it.</p>
+  </main>
+
+  <!-- ================= Range test ================= -->
+  <main class="app" id="testScreen" hidden>
+    <header class="top">
+      <button class="back" id="testCancel">‹ Cancel</button>
+      <h1>Range test</h1>
+      <span class="top-spacer"></span>
+    </header>
+
+    <div class="test-step" id="testStep">Step 1 of 2 · Lowest note</div>
+    <p class="test-instr" id="testInstr"></p>
+
+    <div class="readout">
+      <div class="note small"><span id="testNote">–</span></div>
+    </div>
+
+    <div class="grid2 found">
+      <div class="card found-box"><div class="muted">Lowest held</div><div class="found-val" id="testLow">–</div></div>
+      <div class="card found-box"><div class="muted">Highest held</div><div class="found-val" id="testHigh">–</div></div>
+    </div>
+
+    <div class="progress"><div class="progress-fill" id="testBar"></div></div>
+
+    <div class="spacer"></div>
+    <p class="status" id="testStatus"></p>
+    <button class="primary" id="testNext">Next</button>
   </main>
 </body>
 </html>

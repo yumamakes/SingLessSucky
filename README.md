@@ -6,14 +6,12 @@ Live at **https://yumamakes.github.io/SingLessSucky/**
 
 ## Status
 
-Phase 1 of 6: pitch core.
+Phases 1–2 of 6 done.
 
-- Mic capture (echo cancellation, noise suppression and auto gain off)
-- YIN pitch detection, smoothed over 5 readings
-- Needle view: note, cents, Hz, scale degree, just-intonation marker
-- Graph view: pitch line over the key's note lanes, with 5/10/30/60 s windows
+1. **Pitch core:** mic capture (echo cancellation, noise suppression and auto gain off), YIN detection smoothed over 5 readings, Needle view (note, cents, Hz, scale degree, just marker) and Graph view (5/10/30/60 s windows).
+2. **Singers and range:** singer profiles, Settings screen, vocal range learned from held notes (≥1 s, under 15¢ wobble; 2nd–98th percentile over the last 20 sessions), manual override, a 2-step range test, target mode (ET + Just / Equal / Just) and reference pitch (440/442 Hz).
 
-Next: singers and range learning, guided and melody modes, results and diagnosis, MIDI sing-along, install and offline.
+Next: guided and melody modes, results and diagnosis, MIDI sing-along, install and offline.
 
 ## Run locally
 
@@ -40,4 +38,6 @@ js/audio.js          mic + AudioWorklet setup
 js/pitch-worklet.js  2048-sample frames every 960 samples
 js/yin.js            pitch detection
 js/tuning.js         note/cents maths, just-intonation table
+js/range.js          held-note detection, range learning
+js/store.js          localStorage + IndexedDB sessions
 ```
