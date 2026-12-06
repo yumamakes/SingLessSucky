@@ -6,7 +6,7 @@ Live at **https://yumamakes.github.io/SingLessSucky/**
 
 ## Status
 
-Phases 1–4 of 6 done.
+Phases 1–5 of 6 done.
 
 1. **Pitch core:** mic capture (echo cancellation, noise suppression and auto gain off), YIN detection smoothed over 5 readings, Needle view (note, cents, Hz, scale degree, just marker) and Graph view (5/10/30/60 s windows).
 2. **Singers and range:** singer profiles, Settings screen, vocal range learned from held notes (≥1 s, under 15¢ wobble; 2nd–98th percentile over the last 20 sessions), manual override, a 2-step range test, target mode (ET + Just / Equal / Just) and reference pitch (440/442 Hz).
@@ -24,7 +24,13 @@ Also: **Play note** on the main screen plays any note of the current key inside 
    - Ear vs voice: with two or more keys, an error that follows the scale degree is ear; one that stays at a pitch is voice.
    - Up to 3 problems, each with a drill that runs in Guided (drone, hold time, instructions).
 
-Next: MIDI sing-along, install polish.
+5. **Sing along (Song mode):** play a song and sing over it, with the melody's notes and your voice in one scrolling piano roll.
+   - Songs: a built-in library of public-domain melodies, your own `.mid` files (saved on the phone), and an "Add a song" card with links to MIDIworld artist pages. The app never downloads from MIDIworld itself.
+   - Own MIDI reader (format 0/1, tempo changes, running status; drums left out), automatic melody-track pick, auto transpose into your comfortable range (octaves, then up to ±5 semitones).
+   - Synthesised instruments (Piano, Strings, Flute, Guitar), no samples. Tempo 50/75/100 %. Hear: All / No melody / Melody.
+   - Output delay per output type (Wired / Bluetooth / Speaker), measured with an 8-click tap test; your voice is shifted by it before drawing and scoring.
+
+Next: install polish (manifest, icons, share target).
 
 ## Run locally
 
@@ -60,5 +66,9 @@ js/melody-ui.js      Melody mode
 js/diagnosis.js      rule table (pure)
 js/drills.js         drill step lists
 js/progress.js       Progress screen
+js/midi.js           MIDI reader, melody pick, auto transpose (pure)
+js/synth.js          instruments + look-ahead scheduler
+js/library.js        built-in songs + MIDIworld links
+js/singalong.js      Song mode
 sw.js                network-first service worker (fresh files online, cached copy offline)
 ```

@@ -650,3 +650,98 @@ button:disabled { opacity: 0.45; }
 }
 
 .p-good { margin: 12px 4px 0; line-height: 1.45; }
+
+/* ---------- phase 5: sing along ---------- */
+
+.mode-seg { flex: 1; min-width: 0; margin-right: 8px; }
+.mode-seg button { flex: 1; padding: 0 4px; min-width: 0; }
+.top .top-right { flex: none; }
+
+.s-song { margin-top: 16px; }
+.s-grid { margin-top: 8px; }
+.s-grid .field, .out-row .field { min-width: 0; }
+
+.out-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.out-lat {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.out-row .tone-btn { padding: 0 12px; }
+
+.s-roll { height: 230px; }
+
+.s-live {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  min-height: 18px;
+}
+
+.s-live span:last-child { font-family: var(--mono); color: var(--amber); }
+
+.s-prog { margin-top: 10px; height: 6px; }
+
+.s-time {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.s-add-text { margin: 6px 0 12px; line-height: 1.45; }
+
+.file-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.links {
+  margin-top: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+}
+
+.link-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.link-row .muted { text-align: right; font-size: 12px; }
+
+.tap-btn { width: 100%; height: 120px; font-size: 22px; }
+.s-cal-btns { margin-top: 10px; }
+
+.hear-field { flex: none; width: 128px; height: 52px; }
+
+.link-btn {
+  margin-top: 8px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  min-height: 44px;
+}

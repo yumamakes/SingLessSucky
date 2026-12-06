@@ -13,10 +13,11 @@
   <!-- ================= Main: Free / Guided / Melody ================= -->
   <main class="app" id="mainScreen">
     <header class="top">
-      <div class="seg" role="group" aria-label="Mode">
+      <div class="seg mode-seg" role="group" aria-label="Mode">
         <button id="modeFree" aria-pressed="true">Free</button>
         <button id="modeGuided" aria-pressed="false">Guided</button>
         <button id="modeMelody" aria-pressed="false">Melody</button>
+        <button id="modeSong" aria-pressed="false">Song</button>
       </div>
       <div class="top-right">
       <button class="icon-btn" id="openProgress" aria-label="Progress and diagnosis">
@@ -195,6 +196,78 @@
         <button class="primary grow" id="mPlay">Play melody</button>
         <button class="secondary" id="mNew">New</button>
       </div>
+    </section>
+
+    <!-- ---------- Sing along ---------- -->
+    <section class="panel" id="songPanel" hidden>
+      <label class="field tall s-song">Song
+        <select id="sSong"></select>
+      </label>
+      <div class="grid2 tight s-grid">
+        <label class="field">Sound <select id="sSound"></select></label>
+        <label class="field">Melody <select id="sTrack"></select></label>
+        <label class="field">Tempo
+          <select id="sTempo">
+            <option value="0.5">50%</option>
+            <option value="0.75">75%</option>
+            <option value="1">100%</option>
+          </select>
+        </label>
+        <label class="field">Shift <select id="sTranspose"></select></label>
+      </div>
+      <div class="out-row">
+        <label class="field">Output
+          <select id="sOutput">
+            <option value="wired">Wired</option>
+            <option value="bluetooth">Bluetooth</option>
+            <option value="speaker">Speaker</option>
+          </select>
+        </label>
+        <span class="out-lat" id="sLatency"></span>
+        <button class="tone-btn" id="sCalibrate">Calibrate</button>
+      </div>
+
+      <div id="sStage">
+        <div class="roll-wrap"><canvas class="roll s-roll" id="sRoll"></canvas></div>
+        <div class="s-live"><span id="sScore"></span><span id="sNow"></span></div>
+        <div class="progress s-prog"><div class="progress-fill" id="sProg"></div></div>
+        <div class="s-time"><span id="sPos">0:00</span><span id="sDur">0:00</span></div>
+      </div>
+
+      <div class="card" id="sAdd" hidden>
+        <h2>Add a song</h2>
+        <p class="muted s-add-text">Tap a song to open its MIDIworld page and download the file. Then come back and choose it here. Any .mid file works.</p>
+        <label class="primary file-btn">Choose a .mid file
+          <input type="file" id="sFile" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>
+        </label>
+        <p class="status" id="sAddStatus"></p>
+        <div class="links" id="sLinks"></div>
+      </div>
+
+      <div class="card" id="sCal" hidden>
+        <h2>Calibrate the delay</h2>
+        <p class="muted s-add-text" id="sCalText"></p>
+        <button class="primary tap-btn" id="sTap">Tap</button>
+        <div class="btn-row s-cal-btns">
+          <button class="secondary" id="sCalStart">Start</button>
+          <button class="secondary" id="sCalDone">Done</button>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+      <p class="status" id="sStatus"></p>
+      <div class="btn-row">
+        <button class="secondary" id="sRestart">Restart</button>
+        <button class="primary grow" id="sPlay">Play</button>
+        <label class="field hear-field">Hear
+          <select id="sHear">
+            <option value="all">All</option>
+            <option value="backing">No melody</option>
+            <option value="melody">Melody</option>
+          </select>
+        </label>
+      </div>
+      <button class="link-btn" id="sRemove" hidden>Remove this file</button>
     </section>
   </main>
 

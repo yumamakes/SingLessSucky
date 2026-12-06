@@ -55,9 +55,15 @@ export function pluck(sampleRate, hz, sec = RING_SEC) {
   return { samples: out, rate };
 }
 
-export function playNote(midi) {
+// The shared output context (playback, clicks, drone)
+export function getCtx() {
   if (!ctx) ctx = new AudioContext();
   if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+
+export function playNote(midi) {
+  getCtx();
 
   const hz = midiToHz(midi);
   const key = ctx.sampleRate + ':' + hz.toFixed(3);
@@ -103,10 +109,9 @@ export function stopAll(fadeSec = 0.15) {
 }
 
 // Short tick for count-ins
-export function playClick(accent = false) {
-  if (!ctx) ctx = new AudioContext();
-  if (ctx.state === 'suspended') ctx.resume();
-  const t = ctx.currentTime;
+export function playClick(accent = false, when = 0) {
+  getCtx();
+  const t = Math.max(ctx.currentTime, when);
   const osc = ctx.createOscillator();
   const g = ctx.createGain();
   osc.frequency.value = accent ? 1760 : 1320;

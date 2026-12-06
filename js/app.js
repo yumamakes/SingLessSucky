@@ -9,6 +9,7 @@ import { playNote } from './tone.js';
 import { createGuided } from './guided.js';
 import { createMelody } from './melody-ui.js';
 import { createProgress } from './progress.js';
+import { createSingAlong } from './singalong.js';
 
 const RMS_GATE = 0.01;     // below this, treat as silence
 const MEDIAN_OF = 5;       // readings in the smoothing median
@@ -18,14 +19,14 @@ const TEST_STEP_SEC = 25;  // each range-test step
 const BAR_LO = 36;         // range bar: C2
 const BAR_HI = 84;         // range bar: C6
 
-const VERSION = '4.0'; // shown in Settings; bump with each release
+const VERSION = '5.0'; // shown in Settings; bump with each release
 
 const $ = (id) => document.getElementById(id);
 
 const state = {
   running: false,
   screen: 'main',
-  mode: 'free',            // 'free' | 'guided' | 'melody'
+  mode: 'free',            // 'free' | 'guided' | 'melody' | 'song'
   view: 'needle',
   tonic: 0,
   windowSec: 10,
@@ -298,6 +299,7 @@ async function stopEverything() {
   if (state.mode === 'free' && state.running) await stop();
   await guided?.leave();
   await melody?.leave();
+  await song?.leave();
 }
 
 const api = {
@@ -309,6 +311,7 @@ const api = {
 };
 let guided = null;
 let melody = null;
+let song = null;
 window.__sls = api; // handle for debugging in the browser console
 
 async function setMode(mode) {
@@ -316,13 +319,14 @@ async function setMode(mode) {
   await stopEverything();
   state.mode = mode;
   save('mode', mode);
-  for (const m of ['free', 'guided', 'melody']) {
+  for (const m of ['free', 'guided', 'melody', 'song']) {
     const cap = m[0].toUpperCase() + m.slice(1);
     $('mode' + cap).setAttribute('aria-pressed', m === mode);
     $(m + 'Panel').hidden = m !== mode;
   }
   if (mode === 'guided') guided.refresh();
   if (mode === 'melody') melody.refresh();
+  if (mode === 'song') song.refresh();
   if (mode === 'free' && state.view === 'graph') sizeCanvas();
 }
 
@@ -351,6 +355,7 @@ async function refreshRange() {
   fillToneNotes();
   guided?.refresh();
   melody?.refresh();
+  if (state.mode === 'song') song?.refresh();
 }
 
 function selectSinger(id) {
@@ -657,6 +662,7 @@ function init() {
 
   guided = createGuided(api);
   melody = createMelody(api);
+  song = createSingAlong(api);
   const progress = createProgress(api, async (drill) => {
     showScreen('main');
     await setMode('guided');
@@ -671,6 +677,7 @@ function init() {
   $('modeFree').addEventListener('click', () => setMode('free'));
   $('modeGuided').addEventListener('click', () => setMode('guided'));
   $('modeMelody').addEventListener('click', () => setMode('melody'));
+  $('modeSong').addEventListener('click', () => setMode('song'));
   setMode(load('mode', 'free'));
 
   $('version').textContent = 'Version ' + VERSION;
