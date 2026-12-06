@@ -5,6 +5,7 @@ import { playNote, stopAll, playClick } from './tone.js';
 import { midiName } from './tuning.js';
 import { generateMelody, scalePitches, SCALES, LEAPS } from './melody.js';
 import { load, save } from './store.js';
+import { REL_LABEL } from './diagnosis.js';
 
 const NOTE_SEC = 1.0;      // each note's slot when singing
 const SCORE_FROM = 0.25;   // score the middle of each note: 25%..85% of its slot
@@ -33,6 +34,7 @@ export function createMelody(api) {
   let melody = null;   // MIDI notes
   let run = null;
   let scores = [];     // cents per note, null = missed
+  let traces = [];     // per note: [[ms, centsFromET], ...] while singing it
 
   // ---------- melody ----------
 
@@ -57,6 +59,7 @@ export function createMelody(api) {
     const err = await api.startListening('melody');
     if (err) { $('mResult').textContent = err; return; }
     scores = [];
+    traces = [];
     drawOffsets();
     const now = performance.now() / 1000;
     run = { phase: 'play', t0: now + 0.2, played: -1, clicks: -1 };
@@ -73,7 +76,14 @@ export function createMelody(api) {
     setRunning(false);
     $('mCount').textContent = '';
     if (finished) {
-      await api.stopListening({ results: { melody, scores, playEach: opts.playEach } });
+      const notes = melody.map((m, k) => {
+        const rel = (((m - state.tonic) % 12) + 12) % 12;
+        return { midi: m, rel, label: REL_LABEL[rel], cents: scores[k] ?? null, trace: traces[k] || [] };
+      });
+      await api.stopListening({
+        tonic: state.tonic,
+        results: { melody, scores, playEach: opts.playEach, scale: opts.scale, notes },
+      });
       const got = scores.filter((s) => s !== null);
       const on = got.filter((s) => Math.abs(s) <= GOOD).length;
       const avg = got.length ? got.reduce((a, b) => a + b, 0) / got.length : null;
@@ -137,6 +147,7 @@ export function createMelody(api) {
       while (run.scored + 1 < Math.min(i, n)) {
         run.scored++;
         scores[run.scored] = scoreNote(run.scored);
+        traces[run.scored] = noteTrace(run.scored);
         drawOffsets();
       }
       if (i >= n) { stop(true); return; }
@@ -148,6 +159,14 @@ export function createMelody(api) {
   function noteWindow(k) {
     const start = run.t0 + k * slotSec() + singOffset();
     return [start + SCORE_FROM * NOTE_SEC, start + SCORE_TO * NOTE_SEC];
+  }
+
+  // Voiced readings across the singer's whole part of slot k
+  function noteTrace(k) {
+    const start = run.t0 + k * slotSec() + singOffset();
+    return state.history
+      .filter((p) => p.t >= start && p.t <= start + NOTE_SEC && p.midi !== null)
+      .map((p) => [Math.round((p.t - start) * 1000), Math.round((p.midi - melody[k]) * 1000) / 10]);
   }
 
   function scoreNote(k) {

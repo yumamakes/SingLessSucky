@@ -557,3 +557,96 @@ button:disabled { opacity: 0.45; }
   height: 22px;
   accent-color: var(--amber);
 }
+
+/* ---------- phase 4: progress + diagnosis ---------- */
+
+.p-sum { margin: 14px 4px 0; line-height: 1.4; }
+
+.deg-row {
+  display: grid;
+  grid-template-columns: 36px 1fr 52px;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+}
+
+.deg-lbl { font-size: 14px; font-weight: 600; }
+
+.deg-track {
+  position: relative;
+  height: 20px;
+  background: var(--bg);
+  border-radius: 4px;
+}
+
+.deg-track i { position: absolute; display: block; }
+.deg-zero { left: 50%; top: 0; width: 1px; height: 20px; background: #5A616C; }
+.deg-bar { top: 5px; height: 10px; border-radius: 2px; background: var(--amber); }
+.just-mark { top: 1px; width: 3px; height: 18px; margin-left: -1px; background: var(--blue); }
+
+.deg-val {
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.deg-val.warn { color: var(--amber); }
+
+.deg-axis { height: 20px; margin-top: 8px; }
+
+.deg-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.section-h { margin: 22px 4px 0; font-size: 17px; }
+
+.keys-card p, .problem-detail { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: #B8BEC7; }
+
+.problem { margin-top: 10px; }
+
+.problem-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.tag {
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+.tag-ear { background: var(--amber); color: var(--bg); }
+.tag-voice { background: var(--blue); color: var(--bg); }
+.tag-onset { background: var(--raised); color: var(--text); }
+
+.problem-drill {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.drill-name { font-size: 14px; font-weight: 600; }
+
+.start-drill {
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--bg);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.p-good { margin: 12px 4px 0; line-height: 1.45; }

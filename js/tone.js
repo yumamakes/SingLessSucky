@@ -116,3 +116,38 @@ export function playClick(accent = false) {
   osc.start(t);
   osc.stop(t + 0.07);
 }
+
+// Quiet sustained tonic for drills. Headphones keep it out of the mic.
+let drone = null;
+
+export function startDrone(midi) {
+  stopDrone();
+  if (!ctx) ctx = new AudioContext();
+  if (ctx.state === 'suspended') ctx.resume();
+  const hz = midiToHz(midi);
+  const t = ctx.currentTime;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(0.06, t + 0.8);
+  gain.connect(ctx.destination);
+  const oscs = [[1, 1], [2, 0.3]].map(([mult, amp]) => {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.frequency.value = hz * mult;
+    g.gain.value = amp;
+    o.connect(g).connect(gain);
+    o.start(t);
+    return o;
+  });
+  drone = { gain, oscs };
+}
+
+export function stopDrone() {
+  if (!drone || !ctx) return;
+  const t = ctx.currentTime;
+  drone.gain.gain.cancelScheduledValues(t);
+  drone.gain.gain.setValueAtTime(drone.gain.gain.value, t);
+  drone.gain.gain.linearRampToValueAtTime(0, t + 0.4);
+  drone.oscs.forEach((o) => o.stop(t + 0.45));
+  drone = null;
+}

@@ -8,6 +8,7 @@ import { HeldNoteDetector, computeRange, DEFAULT_RANGE } from './range.js';
 import { playNote } from './tone.js';
 import { createGuided } from './guided.js';
 import { createMelody } from './melody-ui.js';
+import { createProgress } from './progress.js';
 
 const RMS_GATE = 0.01;     // below this, treat as silence
 const MEDIAN_OF = 5;       // readings in the smoothing median
@@ -17,7 +18,7 @@ const TEST_STEP_SEC = 25;  // each range-test step
 const BAR_LO = 36;         // range bar: C2
 const BAR_HI = 84;         // range bar: C6
 
-const VERSION = '3.1'; // shown in Settings; bump with each release
+const VERSION = '4.0'; // shown in Settings; bump with each release
 
 const $ = (id) => document.getElementById(id);
 
@@ -538,6 +539,7 @@ function showScreen(name) {
   $('mainScreen').hidden = name !== 'main';
   $('settingsScreen').hidden = name !== 'settings';
   $('testScreen').hidden = name !== 'test';
+  $('progressScreen').hidden = name !== 'progress';
   window.scrollTo(0, 0);
   if (name === 'settings') drawRangeCard();
   if (name === 'main') applyTarget();
@@ -655,6 +657,17 @@ function init() {
 
   guided = createGuided(api);
   melody = createMelody(api);
+  const progress = createProgress(api, async (drill) => {
+    showScreen('main');
+    await setMode('guided');
+    guided.startDrill(drill);
+  });
+  $('openProgress').addEventListener('click', async () => {
+    await stopEverything();
+    showScreen('progress');
+    progress.show();
+  });
+  $('progressBack').addEventListener('click', () => showScreen('main'));
   $('modeFree').addEventListener('click', () => setMode('free'));
   $('modeGuided').addEventListener('click', () => setMode('guided'));
   $('modeMelody').addEventListener('click', () => setMode('melody'));
