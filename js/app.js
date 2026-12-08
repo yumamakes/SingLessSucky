@@ -19,7 +19,7 @@ const TEST_STEP_SEC = 25;  // each range-test step
 const BAR_LO = 36;         // range bar: C2
 const BAR_HI = 84;         // range bar: C6
 
-const VERSION = '5.1'; // shown in Settings; bump with each release
+const VERSION = '5.2'; // shown in Settings; bump with each release
 
 const $ = (id) => document.getElementById(id);
 
@@ -353,9 +353,11 @@ async function refreshRange() {
   state.range = computeRange(state.singer, sessions);
   drawRangeCard();
   fillToneNotes();
+  // rangeOnly: the learned range moved (e.g. after a session). Melody and Song
+  // keep the current melody/song and its score; only a new pick re-fits them.
   guided?.refresh();
-  melody?.refresh();
-  if (state.mode === 'song') song?.refresh();
+  melody?.refresh(true);
+  if (state.mode === 'song') song?.refresh(true);
 }
 
 function selectSinger(id) {

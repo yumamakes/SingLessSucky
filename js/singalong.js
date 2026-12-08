@@ -459,8 +459,9 @@ export function createSingAlong(api) {
       showCal(false);
       await endSession();
     },
-    refresh: async () => {
-      if (player.playing) return;
+    // rangeOnly (range moved after a session): keep the song, shift and score
+    refresh: async (rangeOnly = false) => {
+      if (player.playing || (rangeOnly && song)) return;
       showLatency();
       if (!ready) {
         ready = true;

@@ -307,11 +307,13 @@ export function createMelody(api) {
 
   return {
     leave: () => stop(false),
-    // New melody only when the key or the range changed (not after every session)
-    refresh: () => {
+    // New melody when the key changed or on entering the mode with a new range.
+    // rangeOnly (range moved after a session): keep the melody and its score.
+    refresh: (rangeOnly = false) => {
       if (run) return;
       const [lo, hi] = state.range.comf;
       $('mRangeHint').textContent = `Kept inside your comfortable range, ${midiName(lo)}–${midiName(hi)}`;
+      if (rangeOnly && melody) return;
       const key = `${state.tonic}:${lo}:${hi}`;
       if (key === lastKey && melody) { draw(); return; }
       lastKey = key;
